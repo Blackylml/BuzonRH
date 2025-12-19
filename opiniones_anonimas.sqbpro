@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="opiniones_anonimas.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="0"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="3449"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="categorias" custom_title="0" dock_id="3" table="4,10:maincategorias"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000003fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500320100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500330100000000ffffffff0000011800ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">-- Crear base de datos: opiniones_anonimas.db
+
+-- Tabla principal para almacenar las opiniones
+CREATE TABLE opiniones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo_opinion VARCHAR(20) NOT NULL CHECK (tipo_opinion IN ('rh', 'empresa')),
+    categoria VARCHAR(50) NOT NULL,
+    titulo VARCHAR(200) NOT NULL,
+    mensaje TEXT NOT NULL,
+    calificacion INTEGER CHECK (calificacion &gt;= 1 AND calificacion &lt;= 5),
+    es_anonimo BOOLEAN DEFAULT 1,
+    fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ip_hash VARCHAR(64), -- Hash de la IP para evitar spam sin comprometer anonimato
+    estado VARCHAR(20) DEFAULT 'activa' CHECK (estado IN ('activa', 'moderada', 'eliminada'))
+);
+
+-- Tabla para categorías predefinidas
+CREATE TABLE categorias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo VARCHAR(20) NOT NULL CHECK (tipo IN ('rh', 'empresa')),
+    nombre VARCHAR(50) NOT NULL,
+    descripcion TEXT,
+    activa BOOLEAN DEFAULT 1,
+    orden INTEGER DEFAULT 0
+);
+
+-- Insertar categorías predefinidas para RH
+INSERT INTO categorias (tipo, nombre, descripcion, orden) VALUES
+('rh', 'Proceso de Selección', 'Opiniones sobre entrevistas y procesos de contratación', 1),
+('rh', 'Capacitación', 'Comentarios sobre programas de formación y desarrollo', 2),
+('rh', 'Beneficios', 'Opiniones sobre prestaciones y beneficios laborales', 3),
+('rh', 'Comunicación', 'Feedback sobre comunicación del departamento de RH', 4),
+('rh', 'Resolución de Conflictos', 'Experiencias con manejo de problemas laborales', 5),
+('rh', 'Ambiente Laboral', 'Comentarios sobre clima organizacional', 6);
+
+-- Insertar categorías predefinidas para Empresa
+INSERT INTO categorias (tipo, nombre, descripcion, orden) VALUES
+('empresa', 'Liderazgo', 'Opiniones sobre la dirección y liderazgo', 1),
+('empresa', 'Cultura Organizacional', 'Comentarios sobre valores y cultura empresarial', 2),
+('empresa', 'Oportunidades de Crecimiento', 'Feedback sobre desarrollo profesional', 3),
+('empresa', 'Compensación', 'Opiniones sobre salarios y bonificaciones', 4),
+('empresa', 'Trabajo Remoto', 'Experiencias con modalidades de trabajo', 5),
+('empresa', 'Instalaciones', 'Comentarios sobre espacios de trabajo', 6),
+('empresa', 'Innovación', 'Opiniones sobre procesos de innovación', 7),
+('empresa', 'Responsabilidad Social', 'Comentarios sobre compromiso social de la empresa', 8);
+
+-- Tabla para estadísticas generales (opcional)
+CREATE TABLE estadisticas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo_opinion VARCHAR(20) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    total_opiniones INTEGER DEFAULT 0,
+    promedio_calificacion DECIMAL(3,2) DEFAULT 0,
+    ultima_actualizacion DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Índices para optimizar consultas
+CREATE INDEX idx_opiniones_tipo ON opiniones(tipo_opinion);
+CREATE INDEX idx_opiniones_categoria ON opiniones(categoria);
+CREATE INDEX idx_opiniones_fecha ON opiniones(fecha_creacion);
+CREATE INDEX idx_opiniones_calificacion ON opiniones(calificacion);
+CREATE INDEX idx_categorias_tipo ON categorias(tipo);
+
+-- Vista para obtener estadísticas rápidas
+CREATE VIEW vista_estadisticas AS
+SELECT 
+    o.tipo_opinion,
+    o.categoria,
+    COUNT(*) as total_opiniones,
+    ROUND(AVG(o.calificacion), 2) as promedio_calificacion,
+    MAX(o.fecha_creacion) as ultima_opinion
+FROM opiniones o
+WHERE o.estado = 'activa'
+GROUP BY o.tipo_opinion, o.categoria;</sql><current_tab id="0"/></tab_sql></sqlb_project>

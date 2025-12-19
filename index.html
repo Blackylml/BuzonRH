@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opiniones Anónimas - Tu Voz Importa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        burgundy: '#6D2323',
+                        crimson: '#DC2032',
+                        cream: '#E5D0AC',
+                        ivory: '#FEF9E1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Sistema de estrellas mejorado */
+.star-rating-container {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+.star-btn {
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    outline: none;
+}
+
+.star-btn:focus {
+    outline: 2px solid #DC2032;
+    outline-offset: 2px;
+}
+
+.star-btn:hover {
+    transform: scale(1.1);
+}
+
+.star-btn:active {
+    transform: scale(0.95);
+}
+
+/* Estado por defecto: estrellas vacías grises */
+.star-icon {
+    color: #cbd5e1 !important; /* gray-300 */
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 400 !important; /* far (regular) - estrella vacía */
+    font-size: 2.5rem;
+    transition: all 0.2s ease-in-out;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+
+/* Hover: estrellas se van llenando hasta la posición del cursor */
+.star-btn:hover .star-icon,
+.star-btn.hover-active .star-icon {
+    color: #DC2032 !important; /* crimson */
+    font-weight: 900 !important; /* fas (solid) - estrella llena */
+    filter: drop-shadow(0 2px 4px rgba(220, 32, 50, 0.3));
+    transform: scale(1.05);
+}
+
+/* Seleccionadas: estrellas llenas hasta el nivel seleccionado */
+.star-btn.selected .star-icon {
+    color: #DC2032 !important; /* crimson */
+    font-weight: 900 !important; /* fas (solid) - estrella llena */
+    filter: drop-shadow(0 2px 6px rgba(220, 32, 50, 0.4));
+}
+
+/* Animación especial cuando se selecciona una estrella */
+.star-btn.just-selected {
+    animation: starPulse 0.4s ease-out;
+}
+
+@keyframes starPulse {
+    0% { 
+        transform: scale(1); 
+    }
+    50% { 
+        transform: scale(1.3);
+    }
+    100% { 
+        transform: scale(1);
+    }
+}
+
+/* Efecto de brillo para las estrellas seleccionadas */
+.star-btn.selected .star-icon::before {
+    animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0%, 100% {
+        filter: drop-shadow(0 2px 6px rgba(220, 32, 50, 0.4));
+    }
+    50% {
+        filter: drop-shadow(0 2px 8px rgba(220, 32, 50, 0.6)) drop-shadow(0 0 10px rgba(220, 32, 50, 0.3));
+    }
+}
+
+/* Texto de calificación con transiciones suaves */
+.rating-text {
+    transition: all 0.3s ease-in-out;
+    font-weight: 500;
+}
+
+.rating-text.selected {
+    color: #DC2032;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(220, 32, 50, 0.1);
+}
+
+/* Contenedor con efectos */
+.rating-container {
+    transition: all 0.3s ease-in-out;
+}
+
+.rating-container:hover {
+    border-color: rgba(220, 32, 50, 0.3) !important;
+}
+
+.rating-container.has-selection {
+    border-color: rgba(220, 32, 50, 0.5) !important;
+    background: linear-gradient(135deg, rgba(254, 249, 225, 1), rgba(220, 32, 50, 0.05)) !important;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .star-icon {
+        font-size: 2rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .star-icon {
+        font-size: 1.75rem !important;
+    }
+}
+        /* Estilos para el sistema de límites */
+        .limit-info {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .limit-status.success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            box-shadow: 0 2px 10px rgba(21, 87, 36, 0.1);
+        }
+
+        .limit-status.warning {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            box-shadow: 0 2px 10px rgba(133, 100, 4, 0.1);
+        }
+
+        .limit-status.error {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            box-shadow: 0 2px 10px rgba(114, 28, 36, 0.1);
+        }
+
+        .limit-status i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .limit-info:empty {
+            display: none;
+        }
+
+        .limit-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .limit-progress-bar {
+            height: 100%;
+            background: currentColor;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .cooldown-timer {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #dc3545;
+        }
+
+        /* Efectos de carga mejorados */
+        .form-loading {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 32, 50, 0.1), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Indicadores de estado del formulario */
+        .form-disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .rate-limit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .animate-pulse-custom {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+                .logo-famisa {
+            height: 3rem;
+            width: auto;
+            max-height: 3.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+            transition: all 0.3s ease;
+        }
+        /* Estilos simplificados para las estrellas */
+.star.selected i,
+.star.highlighted i {
+    color: #DC2032 !important; /* crimson */
+    filter: drop-shadow(0 0 6px rgba(220, 32, 50, 0.3));
+}
+
+.star:hover i {
+    color: #DC2032 !important;
+    transform: scale(1.05);
+}
+
+/* Animación de selección */
+@keyframes starPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.star.just-selected {
+    animation: starPulse 0.3s ease-in-out;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .star i {
+        font-size: 2.5rem !important;
+    }
+    .star-btn .star-icon {
+    /* Estado por defecto: estrellas vacías grises */
+    color: #9ca3af !important; /* gray-400 */
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 400 !important; /* far (regular) */
+}
+
+.star-btn:hover .star-icon {
+    /* Hover: estrellas vacías rojas */
+    color: #DC2032 !important; /* crimson */
+    transform: scale(1.05);
+}
+
+.star-btn.highlighted .star-icon {
+    /* Highlighted durante hover: estrellas vacías rojas */
+    color: #DC2032 !important; /* crimson */
+}
+
+.star-btn.selected .star-icon {
+    /* Seleccionadas: estrellas rellenas rojas */
+    color: #DC2032 !important; /* crimson */
+    font-weight: 900 !important; /* fas (solid) */
+    filter: drop-shadow(0 0 6px rgba(220, 32, 50, 0.3));
+}
+
+/* Animación de selección */
+@keyframes starPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.star-btn.just-selected {
+    animation: starPulse 0.3s ease-in-out;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .star-btn .star-icon {
+        font-size: 2.5rem !important;
+    }
+}
+
+/* Override cualquier estilo conflictivo existente */
+.star-btn .star-icon:before {
+    content: "\f005" !important; /* Código unicode de fa-star */
+}
+}
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-ivory overflow-x-hidden">
+    <!-- Header -->
+<!-- Header - REEMPLAZA esta sección en tu index.html -->
+    <header class="fixed top-0 w-full z-50 bg-gradient-to-r from-burgundy to-crimson shadow-lg backdrop-blur-sm transition-all duration-300 ease-in-out">
+        <nav class="max-w-6xl mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <img src="logo_blanco_famisa.png" alt="Famisa" class="logo-famisa">
+                <div class="flex items-center gap-3 text-ivory text-2xl font-bold">
+                    <i class="fas fa-comments text-cream"></i>
+                    <span>Opiniones Anónimas</span>
+                    <!-- Indicador de límites en el header -->
+                    <div id="header-limit-indicator" class="rate-limit-badge text-xs hidden" style="display: none;">
+                        <i class="fas fa-clock"></i>
+                        <span id="header-limit-text">Cargando...</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#inicio" class="nav-link text-ivory/90 hover:text-cream hover:bg-white/10 px-4 py-2 rounded-full transition-all duration-200">Inicio</a>
+                    <a href="#nueva" class="nav-link text-ivory/90 hover:text-cream hover:bg-white/10 px-4 py-2 rounded-full transition-all duration-200">Nueva Opinión</a>
+                    <a href="admin/login.php" class="nav-link text-ivory/90 hover:text-cream hover:bg-white/10 px-4 py-2 rounded-full transition-all duration-200 flex items-center gap-2">
+                        <i class="fas fa-shield-alt"></i>
+                        Admin
+                    </a>
+                </div>
+                
+                <button class="mobile-toggle md:hidden text-ivory text-xl p-2 hover:bg-white/10 rounded-lg transition-colors duration-200">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="relative overflow-hidden bg-gradient-to-br from-crimson via-burgundy to-crimson text-ivory pt-28 pb-20">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.3) 1px, transparent 0); background-size: 40px 40px;"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-6xl mx-auto px-6 text-center">
+            <div class="space-y-8">
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
+                    <span class="block">Tu Voz</span>
+                    <span class="block text-cream">Importa</span>
+                </h1>
+                
+                <p class="text-xl md:text-2xl max-w-4xl mx-auto leading-relaxed text-ivory/95">
+                    Comparte tu experiencia de forma <strong class="text-cream">completamente anónima</strong> sobre nuestro departamento de Recursos Humanos y la empresa en general.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl mx-auto my-12">
+                    <div class="flex flex-col items-center space-y-3 p-6 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20">
+                        <i class="fas fa-shield-alt text-4xl text-cream"></i>
+                        <span class="font-semibold text-lg">100% Anónimo</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-3 p-6 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20">
+                        <i class="fas fa-lock text-4xl text-cream"></i>
+                        <span class="font-semibold text-lg">Confidencial</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-3 p-6 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20">
+                        <i class="fas fa-heart text-4xl text-cream"></i>
+                        <span class="font-semibold text-lg">Sin Juicios</span>
+                    </div>
+                </div>
+                
+                <button onclick="scrollToSection('nueva')" class="group bg-cream text-burgundy font-bold px-8 py-4 rounded-full text-lg shadow-xl hover:bg-ivory transform hover:-translate-y-1 transition-all duration-200 hover:shadow-2xl flex items-center gap-3 mx-auto">
+                    <i class="fas fa-plus group-hover:rotate-45 transition-transform duration-200"></i>
+                    Compartir Mi Experiencia
+                </button>
+            </div>
+        </div>
+        
+        <!-- Decorative Wave -->
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden">
+            <svg class="relative block w-full h-16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" fill="#FEF9E1"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Formulario Nueva Opinión -->
+<!-- Formulario Nueva Opinión - REEMPLAZA esta sección en tu index.html -->
+    <section id="nueva" class="py-20 bg-gradient-to-b from-ivory to-cream">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center text-burgundy mb-16 flex items-center justify-center gap-4">
+                <i class="fas fa-edit text-crimson"></i>
+                Nueva Opinión
+            </h2>
+            
+            <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 border border-cream/50">
+                <!-- Información de límites -->
+                <div id="limit-info" class="limit-info"></div>
+                
+                <!-- Indicador de tiempo de espera -->
+                <div id="cooldown-info" class="hidden mb-6 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-hourglass-half text-yellow-600"></i>
+                        <div>
+                            <div class="font-semibold text-yellow-800">Tiempo de espera activo</div>
+                            <div class="text-sm text-yellow-700">
+                                Podrás enviar tu próxima opinión en: 
+                                <span id="cooldown-timer" class="cooldown-timer">--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="limit-progress mt-3">
+                        <div id="cooldown-progress" class="limit-progress-bar bg-yellow-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+                
+                <form id="opinionForm" class="space-y-8">
+                    <!-- Tipo de Opinión -->
+                    <div class="group">
+                        <label for="tipo_opinion" class="flex items-center gap-3 text-burgundy font-semibold text-lg mb-3">
+                            <i class="fas fa-tag text-crimson"></i>
+                            ¿Sobre qué quieres opinar?
+                        </label>
+                        <select id="tipo_opinion" name="tipo_opinion" required 
+                                class="w-full p-4 border-2 border-cream rounded-xl text-lg bg-ivory focus:border-crimson focus:ring-4 focus:ring-crimson/10 focus:bg-white transition-all duration-200 transform focus:-translate-y-0.5">
+                            <option value="">Selecciona una opción</option>
+                            <option value="rh">Departamento de Recursos Humanos</option>
+                            <option value="empresa">La Empresa en General</option>
+                        </select>
+                    </div>
+
+                    <!-- Categoría -->
+                    <div class="group">
+                        <label for="categoria" class="flex items-center gap-3 text-burgundy font-semibold text-lg mb-3">
+                            <i class="fas fa-folder text-crimson"></i>
+                            Categoría
+                        </label>
+                        <select id="categoria" name="categoria" required disabled 
+                                class="w-full p-4 border-2 border-cream rounded-xl text-lg bg-gray-100 disabled:opacity-50 focus:border-crimson focus:ring-4 focus:ring-crimson/10 focus:bg-white transition-all duration-200 transform focus:-translate-y-0.5">
+                            <option value="">Primero selecciona el tipo de opinión</option>
+                        </select>
+                    </div>
+
+                    <!-- Título -->
+                    <div class="group">
+                        <label for="titulo" class="flex items-center gap-3 text-burgundy font-semibold text-lg mb-3">
+                            <i class="fas fa-heading text-crimson"></i>
+                            Título de tu opinión
+                        </label>
+                        <input type="text" id="titulo" name="titulo" maxlength="200" required 
+                               placeholder="Ej: Excelente proceso de selección"
+                               class="w-full p-4 border-2 border-cream rounded-xl text-lg bg-ivory focus:border-crimson focus:ring-4 focus:ring-crimson/10 focus:bg-white transition-all duration-200 transform focus:-translate-y-0.5">
+                        <div class="flex justify-between mt-2">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-info-circle"></i>
+                                Mínimo 5 caracteres
+                            </div>
+                            <span class="text-sm text-gray-500">
+                                <span id="titulo-counter" class="font-medium">0</span>/200
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Calificación -->
+                    <div class="group">
+                        <label class="flex items-center gap-3 text-burgundy font-semibold text-lg mb-4">
+                            <i class="fas fa-star text-crimson"></i>
+                            Calificación general
+                        </label>
+                        <div class="flex items-center gap-6 bg-gradient-to-r from-cream/30 to-ivory/30 p-6 rounded-xl border border-cream/50">
+                            <div class="flex gap-1" id="rating-stars">
+                                <button type="button" class="star-btn group focus:outline-none focus:ring-2 focus:ring-crimson focus:ring-offset-2 rounded-lg p-1 transition-all duration-200 transform hover:scale-110" data-rating="1">
+                                    <i class="star-icon far fa-star text-4xl text-gray-400 transition-all duration-200"></i>
+                                </button>
+                                <button type="button" class="star-btn group focus:outline-none focus:ring-2 focus:ring-crimson focus:ring-offset-2 rounded-lg p-1 transition-all duration-200 transform hover:scale-110" data-rating="2">
+                                    <i class="star-icon far fa-star text-4xl text-gray-400 transition-all duration-200"></i>
+                                </button>
+                                <button type="button" class="star-btn group focus:outline-none focus:ring-2 focus:ring-crimson focus:ring-offset-2 rounded-lg p-1 transition-all duration-200 transform hover:scale-110" data-rating="3">
+                                    <i class="star-icon far fa-star text-4xl text-gray-400 transition-all duration-200"></i>
+                                </button>
+                                <button type="button" class="star-btn group focus:outline-none focus:ring-2 focus:ring-crimson focus:ring-offset-2 rounded-lg p-1 transition-all duration-200 transform hover:scale-110" data-rating="4">
+                                    <i class="star-icon far fa-star text-4xl text-gray-400 transition-all duration-200"></i>
+                                </button>
+                                <button type="button" class="star-btn group focus:outline-none focus:ring-2 focus:ring-crimson focus:ring-offset-2 rounded-lg p-1 transition-all duration-200 transform hover:scale-110" data-rating="5">
+                                    <i class="star-icon far fa-star text-4xl text-gray-400 transition-all duration-200"></i>
+                                </button>
+                            </div>
+                            <span class="rating-text text-lg font-medium text-gray-600 transition-colors duration-200" id="rating-text">
+                                Selecciona una calificación
+                            </span>
+                        </div>
+                        <input type="hidden" id="calificacion" name="calificacion" required>
+                    </div>
+
+                    <!-- Mensaje -->
+                    <div class="group">
+                        <label for="mensaje" class="flex items-center gap-3 text-burgundy font-semibold text-lg mb-3">
+                            <i class="fas fa-comment-alt text-crimson"></i>
+                            Tu experiencia detallada
+                        </label>
+                        <textarea id="mensaje" name="mensaje" rows="6" maxlength="2000" required
+                                  placeholder="Comparte tu experiencia de forma detallada y constructiva..."
+                                  class="w-full p-4 border-2 border-cream rounded-xl text-lg bg-ivory focus:border-crimson focus:ring-4 focus:ring-crimson/10 focus:bg-white transition-all duration-200 transform focus:-translate-y-0.5 resize-none"></textarea>
+                        <div class="flex justify-between mt-2">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-info-circle"></i>
+                                Mínimo 20 caracteres
+                            </div>
+                            <span class="text-sm text-gray-500">
+                                <span id="mensaje-counter" class="font-medium">0</span>/2000
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Información sobre límites -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
+                        <div class="flex items-start gap-3">
+                            <i class="fas fa-info-circle text-blue-600 mt-1"></i>
+                            <div class="text-sm text-blue-800">
+                                <div class="font-semibold mb-1">Límites de uso para mantener la calidad:</div>
+                                <ul class="space-y-1 text-blue-700">
+                                    <li>• Máximo 3 opiniones por hora</li>
+                                    <li>• Máximo 5 opiniones por día</li>
+                                    <li>• Máximo 10 opiniones por semana</li>
+                                    <li>• 15 minutos de espera entre opiniones</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex flex-col sm:flex-row gap-4 justify-end mt-12">
+                        <button type="button" onclick="resetForm()" 
+                                class="group flex items-center justify-center gap-3 px-8 py-4 bg-cream text-burgundy font-semibold rounded-full hover:bg-burgundy hover:text-white transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg">
+                            <i class="fas fa-undo group-hover:rotate-180 transition-transform duration-200"></i>
+                            Limpiar
+                        </button>
+                        <button type="submit" id="submit-btn"
+                                class="group flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-crimson to-burgundy text-white font-semibold rounded-full hover:from-burgundy hover:to-crimson transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                            <i class="fas fa-paper-plane group-hover:translate-x-1 transition-transform duration-200"></i>
+                            <span id="submit-text">Enviar Opinión</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-burgundy text-ivory py-16">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div class="text-center md:text-left">
+                    <h3 class="text-xl font-bold text-cream mb-4 flex items-center justify-center md:justify-start gap-2">
+                        <i class="fas fa-shield-alt"></i>
+                        Confidencialidad
+                    </h3>
+                    <p class="text-ivory/90 leading-relaxed">
+                        Todas las opiniones son completamente anónimas. No almacenamos información personal identificable.
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <h3 class="text-xl font-bold text-cream mb-4 flex items-center justify-center gap-2">
+                        <i class="fas fa-clock"></i>
+                        Límites Justos
+                    </h3>
+                    <p class="text-ivory/90 leading-relaxed">
+                        Los límites de envío ayudan a mantener la calidad del sistema y previenen el abuso, garantizando que todas las voces sean escuchadas.
+                    </p>
+                </div>
+                
+                <div class="text-center md:text-right">
+                    <h3 class="text-xl font-bold text-cream mb-4 flex items-center justify-center md:justify-end gap-2">
+                        <i class="fas fa-heart"></i>
+                        Uso Responsable
+                    </h3>
+                    <p class="text-ivory/90 leading-relaxed">
+                        Te pedimos mantener un tono respetuoso y constructivo en todas las opiniones compartidas.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-crimson/50 pt-8 text-center">
+                <p class="text-ivory/80 text-lg">
+                    &copy; 2025 Sistema de Opiniones Anónimas. Diseñado para mejorar juntos.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de confirmación -->
+<!-- Modal de confirmación - REEMPLAZA esta sección en tu index.html -->
+    <div id="modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="relative bg-white rounded-3xl shadow-2xl max-w-md w-full animate-slide-in">
+                <button class="absolute top-4 right-4 text-gray-400 hover:text-crimson text-2xl font-bold p-2 rounded-full hover:bg-gray-100 transition-all duration-200 transform hover:scale-110" onclick="closeModal()">&times;</button>
+                
+                <div class="text-center p-12">
+                    <div class="mb-6">
+                        <i class="fas fa-check-circle text-6xl text-crimson"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-burgundy mb-4">¡Opinión enviada con éxito!</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Gracias por compartir tu experiencia. Tu opinión ayuda a mejorar nuestro ambiente laboral.
+                    </p>
+                    <div id="modal-limit-info" class="text-sm text-gray-500 mb-6 p-3 bg-gray-50 rounded-lg">
+                        <!-- Se llenará con información de límites restantes -->
+                    </div>
+                    <button onclick="closeModal()" 
+                            class="bg-gradient-to-r from-crimson to-burgundy text-white font-semibold px-8 py-3 rounded-full hover:from-burgundy hover:to-crimson transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg">
+                        Entendido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Scripts - REEMPLAZA la sección de scripts en tu index.html -->
+    <script src="script.js"></script>
+    <script src="rate-limit-client.js"></script>
+    
+    <script>
+        // Integración mejorada del sistema de límites - CORREGIDO
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando página...');
+            
+            // Esperar a que las clases estén disponibles
+            function initializeRateLimiting() {
+                if (typeof EnhancedRateLimitManager !== 'undefined') {
+                    console.log('🔒 Inicializando sistema de límites avanzado...');
+                    
+                    if (!window.rateLimitManager) {
+                        window.rateLimitManager = new EnhancedRateLimitManager();
+                        
+                        // Verificación inicial de límites
+                        window.rateLimitManager.checkLimits().then(limitData => {
+                            if (limitData) {
+                                console.log('✅ Sistema de límites inicializado:', limitData.fallback ? 'Modo básico' : 'Modo completo');
+                                updateHeaderIndicator(limitData);
+                                checkCooldownStatus(limitData);
+                            }
+                        }).catch(error => {
+                            console.warn('⚠️ Error en inicialización de límites:', error);
+                        });
+                        
+                        // Verificaciones periódicas
+                        setInterval(() => {
+                            if (window.rateLimitManager) {
+                                window.rateLimitManager.checkLimits().then(limitData => {
+                                    if (limitData) {
+                                        updateHeaderIndicator(limitData);
+                                        checkCooldownStatus(limitData);
+                                    }
+                                }).catch(error => {
+                                    console.warn('⚠️ Error en verificación periódica:', error);
+                                });
+                            }
+                        }, 30000);
+                        
+                        console.log('✅ Sistema de límites configurado correctamente');
+                    }
+                } else {
+                    console.warn('⚠️ EnhancedRateLimitManager no disponible, reintentando...');
+                    // Reintentar después de 500ms
+                    setTimeout(initializeRateLimiting, 500);
+                }
+            }
+            
+            // Inicializar después de un pequeño delay para asegurar que todo esté cargado
+            setTimeout(initializeRateLimiting, 100);
+            
+            // Función para actualizar el indicador del header
+            function updateHeaderIndicator(limitData) {
+                const indicator = document.getElementById('header-limit-indicator');
+                const text = document.getElementById('header-limit-text');
+                
+                if (!indicator || !text) return;
+                
+                if (limitData.can_submit) {
+                    indicator.style.display = 'flex';
+                    text.textContent = `${limitData.remaining_today} restantes hoy`;
+                    indicator.style.background = 'rgba(34, 197, 94, 0.2)';
+                    indicator.style.color = 'rgba(34, 197, 94, 1)';
+                } else {
+                    indicator.style.display = 'flex';
+                    text.textContent = 'Límite alcanzado';
+                    indicator.style.background = 'rgba(239, 68, 68, 0.2)';
+                    indicator.style.color = 'rgba(239, 68, 68, 1)';
+                }
+            }
+            
+            // Función para manejar el cooldown
+            function checkCooldownStatus(limitData) {
+                const cooldownInfo = document.getElementById('cooldown-info');
+                const timer = document.getElementById('cooldown-timer');
+                const progress = document.getElementById('cooldown-progress');
+                
+                if (!cooldownInfo) return;
+                
+                if (limitData.next_available) {
+                    const nextTime = new Date(limitData.next_available);
+                    const now = new Date();
+                    
+                    if (nextTime > now) {
+                        cooldownInfo.classList.remove('hidden');
+                        startCooldownTimer(nextTime, timer, progress);
+                    } else {
+                        cooldownInfo.classList.add('hidden');
+                    }
+                } else {
+                    cooldownInfo.classList.add('hidden');
+                }
+            }
+            
+            // Timer de cooldown
+            function startCooldownTimer(targetTime, timerElement, progressElement) {
+                if (!timerElement) return;
+                
+                const totalTime = 15 * 60 * 1000; // 15 minutos en ms
+                
+                const updateTimer = () => {
+                    const now = new Date();
+                    const diff = targetTime - now;
+                    
+                    if (diff <= 0) {
+                        if (timerElement) timerElement.textContent = '00:00';
+                        if (progressElement) progressElement.style.width = '100%';
+                        
+                        const cooldownInfo = document.getElementById('cooldown-info');
+                        if (cooldownInfo) cooldownInfo.classList.add('hidden');
+                        
+                        // Recargar límites
+                        if (window.rateLimitManager) {
+                            window.rateLimitManager.checkLimits();
+                        }
+                        return;
+                    }
+                    
+                    const minutes = Math.floor(diff / 60000);
+                    const seconds = Math.floor((diff % 60000) / 1000);
+                    
+                    if (timerElement) {
+                        timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    }
+                    
+                    if (progressElement) {
+                        const elapsed = totalTime - diff;
+                        const percentage = Math.min((elapsed / totalTime) * 100, 100);
+                        progressElement.style.width = `${percentage}%`;
+                    }
+                    
+                    setTimeout(updateTimer, 1000);
+                };
+                
+                updateTimer();
+            }
+            
+            // Manejar visibilidad de página
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible' && window.rateLimitManager) {
+                    window.rateLimitManager.checkLimits(true).catch(error => {
+                        console.warn('⚠️ Error verificando límites al volver a la página:', error);
+                    });
+                }
+            });
+        });
+        
+        // Función mejorada para mostrar modal de éxito con información de límites
+        function showSuccessModal(limitInfo = null) {
+            const modal = document.getElementById('modal');
+            const modalLimitInfo = document.getElementById('modal-limit-info');
+            
+            if (modalLimitInfo) {
+                if (limitInfo && (limitInfo.remaining_today !== undefined || limitInfo.remaining_week !== undefined)) {
+                    const remainingToday = limitInfo.remaining_today ?? 'N/A';
+                    const remainingWeek = limitInfo.remaining_week ?? 'N/A';
+                    
+                    modalLimitInfo.innerHTML = `
+                        <div class="flex items-center justify-center gap-2 text-green-600">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Puedes enviar ${remainingToday} opiniones más hoy</span>
+                        </div>
+                        <div class="text-xs text-gray-400 mt-1">
+                            ${remainingWeek} opiniones restantes esta semana
+                        </div>
+                    `;
+                } else {
+                    modalLimitInfo.innerHTML = `
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-check-circle"></i>
+                            Opinión enviada correctamente
+                        </div>
+                    `;
+                }
+            }
+            
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        
+        // Hacer disponible globalmente
+        window.showSuccessModal = showSuccessModal;
+        
+        // Debug para desarrollo
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            window.debugSystem = function() {
+                console.log('🔍 ESTADO DEL SISTEMA:');
+                console.log('- EnhancedRateLimitManager disponible:', typeof EnhancedRateLimitManager !== 'undefined');
+                console.log('- window.rateLimitManager:', typeof window.rateLimitManager);
+                console.log('- appState:', typeof appState !== 'undefined' ? appState : 'No definido');
+                
+                if (window.rateLimitManager) {
+                    console.log('- Rate Limit Debug:', window.rateLimitManager.getDebugInfo());
+                }
+                
+                // Verificar elementos HTML críticos
+                const elementos = ['opinionForm', 'limit-info', 'submit-btn', 'cooldown-info', 'header-limit-indicator'];
+                elementos.forEach(id => {
+                    const el = document.getElementById(id);
+                    console.log(`- ${id}:`, el ? 'Existe' : 'No encontrado');
+                });
+            };
+            
+            console.log('🛠️ Función de debug disponible: window.debugSystem()');
+        }
+    </script>
+</body>
+</html>
